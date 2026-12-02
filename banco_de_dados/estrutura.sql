@@ -1,27 +1,27 @@
-
--- BANCO DE DADOS DO APLICATIVO DE TRANSPORTE
--- Compatível com SQLite
-
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE IF NOT EXISTS motoristas (
+DROP TABLE IF EXISTS corridas;
+DROP TABLE IF EXISTS passageiros;
+DROP TABLE IF EXISTS motoristas;
+
+CREATE TABLE motoristas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
-    placa TEXT NOT NULL UNIQUE,
+    placa TEXT NOT NULL,
     modalidade TEXT NOT NULL,
-    idade INTEGER NOT NULL,
-    avaliacao REAL NOT NULL DEFAULT 5.0,
-    viagens INTEGER NOT NULL DEFAULT 0,
-    disponivel INTEGER NOT NULL DEFAULT 1
+    idade INTEGER,
+    avaliacao REAL DEFAULT 5.0,
+    viagens INTEGER DEFAULT 0,
+    disponivel INTEGER DEFAULT 1
 );
 
-CREATE TABLE IF NOT EXISTS passageiros (
+CREATE TABLE passageiros (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
     cpf TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS corridas (
+CREATE TABLE corridas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     passageiro_id INTEGER NOT NULL,
     motorista_id INTEGER NOT NULL,
@@ -31,10 +31,7 @@ CREATE TABLE IF NOT EXISTS corridas (
     pagamento TEXT NOT NULL,
     quantidade_passageiros INTEGER NOT NULL,
     valor REAL NOT NULL,
-
-    FOREIGN KEY (passageiro_id)
-        REFERENCES passageiros(id),
-
-    FOREIGN KEY (motorista_id)
-        REFERENCES motoristas(id)
+    data_corrida TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (passageiro_id) REFERENCES passageiros(id),
+    FOREIGN KEY (motorista_id) REFERENCES motoristas(id)
 );

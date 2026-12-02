@@ -1,21 +1,69 @@
+import os 
+import sqlite3
+from pathlib import Path
+
 
 # ==========================================================
 # PROJETO: APLICATIVO DE TRANSPORTE
-# Tema: Aplicativo de transporte inspirado no Uber
-#
-# A ideia deste projeto é criar um aplicativo onde as pessoas
-# possam se cadastrar, escolher um tipo de transporte,
-# encontrar um motorista e saber quanto vai custar a viagem.
-#
-# O programa também permite consultar as corridas que já
-# foram solicitadas e visualizar as informações dos motoristas.
+# Banco de dados com salvamento permanente
 # ==========================================================
 
+CAMINHO_BANCO = Path(__file__).with_name("transporte.db")
 
-# Classe responsável por guardar as informações dos motoristas
-# Cada motorista terá seus dados pessoais e as informações do veículo
-import os
-os.system("cls")
+
+def conectar():
+    db = sqlite3.connect(CAMINHO_BANCO)
+    db.execute("PRAGMA foreign_keys = ON")
+    return db
+
+
+def preparar_banco():
+    with conectar() as db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS motoristas (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome TEXT NOT NULL,
+                placa TEXT NOT NULL UNIQUE,
+                tipo_carro TEXT NOT NULL,
+                idade INTEGER NOT NULL,
+                marca TEXT NOT NULL,
+                modelo TEXT NOT NULL,
+                cor TEXT NOT NULL,
+                ano INTEGER NOT NULL,
+                avaliacao REAL NOT NULL,
+                viagens INTEGER NOT NULL,
+                telefone TEXT NOT NULL,
+                disponivel INTEGER NOT NULL DEFAULT 1
+            )
+        """)
+
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS passageiros (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome TEXT NOT NULL,
+                cpf TEXT NOT NULL UNIQUE
+            )
+        """)
+
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS corridas (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                passageiro_cpf TEXT NOT NULL,
+                motorista_placa TEXT NOT NULL,
+                origem TEXT NOT NULL,
+                destino TEXT NOT NULL,
+                distancia REAL NOT NULL,
+                pagamento TEXT NOT NULL,
+                quantidade_passageiros INTEGER NOT NULL,
+                valor REAL NOT NULL
+            )
+        """)
+
+
+# ==========================================================
+# CLASSES
+# ==========================================================
+
 class Motorista:
 
     def __init__(self, nome, placa, tipo_carro, idade, marca,
@@ -32,24 +80,16 @@ class Motorista:
         self.avaliacao = avaliacao
         self.viagens = viagens
         self.telefone = telefone
-
-        # Quando o motorista é cadastrado, ele começa disponível
-        # para receber uma nova solicitação de corrida
         self.disponivel = True
 
 
-# Classe que guarda as informações de cada passageiro
-# Por enquanto, utilizamos o nome e o CPF para identificar a pessoa
 class Passageiro:
 
     def __init__(self, nome, cpf):
-
         self.nome = nome
         self.cpf = cpf
 
 
-# Classe responsável por organizar as corridas e calcular os preços
-# Aqui ficam as informações de cada viagem solicitada
 class Corrida:
 
     def __init__(self, passageiro, motorista, origem, destino,
@@ -62,102 +102,131 @@ class Corrida:
         self.distancia = distancia
         self.pagamento = pagamento
         self.quantidade_passageiros = quantidade_passageiros
-
         self.valor = 0
 
-        # Assim que uma corrida é criada, o programa já calcula seu valor
         self.calcular_preco()
 
     def calcular_preco(self):
 
-        # Cada tipo de transporte possui um valor inicial
-        # e um preço diferente para cada quilômetro percorrido
+        tarifas = {
+            "MOTO": (3.00, 1.20),
+            "TAXI": (6.00, 2.50),
+            "ECONOMY": (5.00, 1.50),
+            "COMFORT": (5.00, 2.20),
+            "BLACK": (5.00, 3.50)
+        }
 
-        if self.motorista.tipo_carro == "MOTO":
-
-            bandeirada = 3.00
-            preco_km = 1.20
-
-        elif self.motorista.tipo_carro == "TAXI":
-
-            bandeirada = 6.00
-            preco_km = 2.50
-
-        elif self.motorista.tipo_carro == "ECONOMY":
-
-            bandeirada = 5.00
-            preco_km = 1.50
-
-        elif self.motorista.tipo_carro == "COMFORT":
-
-            bandeirada = 5.00
-            preco_km = 2.20
-
-        else:
-
-            bandeirada = 5.00
-            preco_km = 3.50
-
-        # Soma a bandeirada com o valor dos quilômetros percorridos
-        # Assim chegamos ao preço total que o passageiro deverá pagar
-        self.valor = bandeirada + (self.distancia * preco_km)
+        bandeirada, preco_km = tarifas[self.motorista.tipo_carro]
+        self.valor = round(bandeirada + self.distancia * preco_km, 2)
 
 
-# Essas listas guardam os dados cadastrados durante a utilização
-# do aplicativo. Quando o programa é fechado, os dados são perdidos.
+# ==========================================================
+# LISTAS E CARREGAMENTO DO BANCO
+# ==========================================================
 
 lista_motoristas = []
 lista_passageiros = []
 lista_corridas = []
 
 
-# ----------------------------------------------------------
+def carregar_dados():
+
+    lista_motoristas.clear()
+    lista_passageiros.clear()
+    lista_corridas.clear()
+
+    with conectar() as db:
+
+        motoristas = db.execute(
+            "SELECT * FROM motoristas ORDER BY id"
+        ).fetchall()
+
+        passageiros = db.execute(
+            "SELECT * FROM passageiros ORDER BY id"
+        ).fetchall()
+
+        corridas = db.execute(
+            "SELECT * FROM corridas ORDER BY id"
+        ).fetchall()
+
+    for m in motoristas:
+
+        motorista = Motorista(
+            m[1], m[2], m[3], m[4], m[5],
+            m[6], m[7], m[8], m[9], m[10], m[11]
+        )
+
+        motorista.disponivel = bool(m[12])
+        lista_motoristas.append(motorista)
+
+    for p in passageiros:
+        lista_passageiros.append(Passageiro(p[1], p[2]))
+
+    passageiros_por_cpf = {
+        p.cpf: p for p in lista_passageiros
+    }
+
+    motoristas_por_placa = {
+        m.placa: m for m in lista_motoristas
+    }
+
+    for c in corridas:
+
+        passageiro = passageiros_por_cpf.get(c[1])
+        motorista = motoristas_por_placa.get(c[2])
+
+        if passageiro and motorista:
+
+            corrida = Corrida(
+                passageiro,
+                motorista,
+                c[3],
+                c[4],
+                c[5],
+                c[6],
+                c[7]
+            )
+
+            corrida.valor = c[8]
+            lista_corridas.append(corrida)
+
+
+# ==========================================================
 # CADASTRO DE MOTORISTA
-# ----------------------------------------------------------
-# Essa função permite que um novo motorista entre no aplicativo
-# e informe seus dados pessoais e as características do veículo
+# ==========================================================
+
 def cadastrar_motorista():
 
     print("\n===== CADASTRO DE MOTORISTA =====")
 
-    nome = input("Digite o nome do motorista: ")
+    nome = input("Digite o nome do motorista: ").strip()
 
-    # Não adianta cadastrar um nome muito curto ou deixar o campo vazio
-    if len(nome.strip()) < 3:
-
-        print("Nome inválido! Digite pelo menos 3 letras.")
+    if len(nome) < 3:
+        print("Nome inválido!")
         return
 
-    # Pedimos a idade para completar as informações do motorista
     try:
-
         idade = int(input("Digite a idade do motorista: "))
 
-        # O motorista precisa ser maior de idade para continuar
         if idade < 18 or idade > 100:
-
-            print("Idade inválida! É necessário ter pelo menos 18 anos.")
+            print("Idade inválida!")
             return
 
     except ValueError:
-
-        print("Ops! Digite uma idade usando apenas números.")
+        print("Digite uma idade válida.")
         return
 
     telefone = input("Digite o telefone para contato: ").strip()
-
     placa = input("Digite a placa do veículo: ").strip().upper()
 
-    # Antes de continuar, verificamos se outro motorista já
-    # cadastrou um veículo com a mesma placa
-    for motorista in lista_motoristas:
+    if len(placa) != 7:
+        print("Placa inválida!")
+        return
 
-        if motorista.placa == placa:
+    if any(m.placa == placa for m in lista_motoristas):
+        print("Essa placa já está cadastrada!")
+        return
 
-            print("Essa placa já está cadastrada no aplicativo!")
-            return
-
-    # Agora vamos conhecer um pouco mais sobre o veículo
     print("\n===== DADOS DO VEÍCULO =====")
 
     marca = input("Qual é a marca do veículo? ").strip()
@@ -165,30 +234,23 @@ def cadastrar_motorista():
     cor = input("Qual é a cor do veículo? ").strip()
 
     try:
-
         ano = int(input("Qual é o ano do veículo? "))
 
-        # Verificamos se o ano informado está dentro do intervalo aceito
         if ano < 1900 or ano > 2026:
-
-            print("Ano inválido! Confira o ano do veículo.")
+            print("Ano inválido!")
             return
 
     except ValueError:
-
-        print("Digite um ano válido usando apenas números.")
+        print("Digite um ano válido.")
         return
 
-    # O motorista escolhe qual tipo de transporte deseja oferecer
-    print("\n===== ESCOLHA A MODALIDADE DE TRANSPORTE =====")
-
+    print("\n===== MODALIDADE DE TRANSPORTE =====")
     print("1 - Uber Moto")
     print("2 - Uber Taxi")
     print("3 - Economy / UberX")
     print("4 - Comfort")
     print("5 - Black")
 
-    # Cada número representa uma modalidade disponível no aplicativo
     categorias = {
         "1": "MOTO",
         "2": "TAXI",
@@ -197,108 +259,114 @@ def cadastrar_motorista():
         "5": "BLACK"
     }
 
-    tipo = input("\nQual modalidade deseja oferecer? ").strip()
+    tipo = input("Escolha uma modalidade: ").strip()
 
-    # Se o motorista escolher uma opção que não existe, o cadastro para
     if tipo not in categorias:
-
-        print("Essa modalidade não existe. Tente novamente.")
+        print("Modalidade inválida!")
         return
 
     tipo = categorias[tipo]
 
-    # Também guardamos algumas informações sobre a experiência do motorista
-    print("\n===== INFORMAÇÕES DO MOTORISTA =====")
-
     try:
+        avaliacao = float(input("Nota do motorista (0 a 5): "))
 
-        avaliacao = float(input("Qual é a nota do motorista (0 a 5)? "))
-
-        # A avaliação não pode ser menor que zero nem maior que cinco
         if avaliacao < 0 or avaliacao > 5:
-
-            print("A nota precisa estar entre 0 e 5.")
+            print("Avaliação inválida!")
             return
 
-        viagens = int(input("Quantas viagens ele já realizou? "))
+        viagens = int(input("Quantas viagens já realizou? "))
 
         if viagens < 0:
-
-            print("A quantidade de viagens não pode ser negativa.")
+            print("Quantidade inválida!")
             return
 
     except ValueError:
-
-        print("Confira as informações e digite valores válidos.")
+        print("Digite valores válidos.")
         return
 
-    # Com todas as informações preenchidas, criamos o cadastro do motorista
     novo_motorista = Motorista(
         nome, placa, tipo, idade, marca, modelo,
         cor, ano, avaliacao, viagens, telefone
     )
 
-    # Guardamos o novo motorista para que ele possa aparecer
-    # quando algum passageiro estiver procurando uma corrida
-    lista_motoristas.append(novo_motorista)
+    try:
+        with conectar() as db:
+            db.execute("""
+                INSERT INTO motoristas
+                (nome, placa, tipo_carro, idade, marca, modelo,
+                 cor, ano, avaliacao, viagens, telefone, disponivel)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+            """, (
+                nome, placa, tipo, idade, marca, modelo,
+                cor, ano, avaliacao, viagens, telefone
+            ))
 
-    print("\nCadastro realizado com sucesso!")
-    print("Agora o motorista já faz parte do nosso aplicativo!")
+        lista_motoristas.append(novo_motorista)
+
+        print("\nMotorista cadastrado e salvo com sucesso!")
+
+    except sqlite3.IntegrityError:
+        print("Essa placa já está cadastrada no banco de dados!")
 
 
-# ----------------------------------------------------------
+# ==========================================================
 # CADASTRO DE PASSAGEIRO
-# ----------------------------------------------------------
-# Aqui o passageiro informa seus dados para poder utilizar o aplicativo
+# ==========================================================
+
 def cadastrar_passageiro():
 
     print("\n===== CADASTRO DE PASSAGEIRO =====")
 
-    nome = input("Digite o nome do passageiro: ")
+    nome = input("Digite o nome do passageiro: ").strip()
 
-    # Conferimos se o nome foi preenchido corretamente
-    if len(nome.strip()) < 3:
-
-        print("Nome inválido! Digite pelo menos 3 letras.")
+    if len(nome) < 3:
+        print("Nome inválido!")
         return
 
     cpf = input("Digite o CPF (somente números): ").strip()
 
-    # Para este projeto, estamos considerando um CPF com 11 números
     if len(cpf) != 11 or not cpf.isdigit():
-
-        print("CPF inválido! Digite os 11 números corretamente.")
+        print("CPF inválido!")
         return
 
-    # Evitamos que a mesma pessoa seja cadastrada mais de uma vez
-    for passageiro in lista_passageiros:
+    if any(p.cpf == cpf for p in lista_passageiros):
+        print("Esse CPF já possui cadastro!")
+        return
 
-        if passageiro.cpf == cpf:
-
-            print("Esse CPF já possui um cadastro!")
-            return
-
-    # Depois de conferir os dados, criamos o cadastro do passageiro
     novo_passageiro = Passageiro(nome, cpf)
 
-    lista_passageiros.append(novo_passageiro)
+    try:
+        with conectar() as db:
+            db.execute("""
+                INSERT INTO passageiros (nome, cpf)
+                VALUES (?, ?)
+            """, (nome, cpf))
 
-    print("\nPassageiro cadastrado com sucesso!")
-    print("Você já pode solicitar uma corrida!")
+        lista_passageiros.append(novo_passageiro)
+
+        print("\nPassageiro cadastrado e salvo com sucesso!")
+
+    except sqlite3.IntegrityError:
+        print("Esse CPF já está cadastrado no banco!")
 
 
-# ----------------------------------------------------------
+# ==========================================================
 # INFORMAÇÕES DO MOTORISTA
-# ----------------------------------------------------------
-# Essa função mostra ao passageiro quem será o motorista
-# e qual veículo será utilizado na viagem
+# ==========================================================
+
 def mostrar_motorista(motorista):
+
+    nomes_modalidades = {
+        "MOTO": "Uber Moto",
+        "TAXI": "Uber Taxi",
+        "ECONOMY": "Economy / UberX",
+        "COMFORT": "Uber Comfort",
+        "BLACK": "Uber Black"
+    }
 
     print("\n================================")
     print("       DADOS DO MOTORISTA")
     print("================================")
-
-    print("\n===== PERFIL DO MOTORISTA =====")
 
     print("Nome:", motorista.nome)
     print("Idade:", motorista.idade, "anos")
@@ -313,100 +381,58 @@ def mostrar_motorista(motorista):
     print("Cor:", motorista.cor)
     print("Ano:", motorista.ano)
     print("Placa:", motorista.placa)
+    print("Modalidade:", nomes_modalidades[motorista.tipo_carro])
 
-    # Mostramos o nome da modalidade de uma maneira mais fácil de entender
-    nomes_modalidades = {
-        "MOTO": "Uber Moto",
-        "TAXI": "Uber Taxi",
-        "ECONOMY": "Economy / UberX",
-        "COMFORT": "Uber Comfort",
-        "BLACK": "Uber Black"
-    }
-
-    print("Modalidade:", nomes_modalidades.get(motorista.tipo_carro))
-
-    print("\n===== PREVISÃO DE CHEGADA =====")
-
-    # Como ainda não temos GPS, usamos um tempo de chegada ilustrativo
-    tempo_chegada = 5
-
-    print("Seu motorista está a caminho!")
-    print("Previsão de chegada:", tempo_chegada, "minutos")
+    print("\nPrevisão ilustrativa de chegada: 5 minutos")
 
 
-# ----------------------------------------------------------
+# ==========================================================
 # SOLICITAÇÃO DE CORRIDA
-# ----------------------------------------------------------
-# Essa é uma das partes principais do aplicativo.
-# É aqui que o passageiro escolhe o trajeto, a modalidade,
-# o motorista e a forma de pagamento.
+# ==========================================================
+
 def pedir_corrida():
 
     print("\n===== SOLICITAR UMA CORRIDA =====")
 
-    # Primeiro precisamos verificar se já existem passageiros cadastrados
-    if len(lista_passageiros) == 0:
-
-        print("Ainda não temos passageiros cadastrados.")
-        print("Faça seu cadastro antes de solicitar uma corrida.")
+    if not lista_passageiros:
+        print("Cadastre um passageiro primeiro.")
         return
 
-    # Também precisamos ter pelo menos um motorista cadastrado
-    if len(lista_motoristas) == 0:
-
-        print("Ainda não temos motoristas cadastrados.")
-        print("Volte quando tivermos motoristas disponíveis.")
+    if not lista_motoristas:
+        print("Não existem motoristas cadastrados.")
         return
 
     cpf = input("Digite o CPF do passageiro: ").strip()
 
-    # Procuramos o passageiro pelo CPF informado
-    passageiro_encontrado = None
+    passageiro = next(
+        (p for p in lista_passageiros if p.cpf == cpf), None
+    )
 
-    for passageiro in lista_passageiros:
-
-        if passageiro.cpf == cpf:
-
-            passageiro_encontrado = passageiro
-            break
-
-    # Se não encontrar o CPF, não será possível continuar
-    if passageiro_encontrado == None:
-
-        print("Não encontramos um passageiro com esse CPF.")
+    if passageiro is None:
+        print("Passageiro não encontrado!")
         return
 
-    print("\nOlá,", passageiro_encontrado.nome + "!")
+    print("\nOlá,", passageiro.nome + "!")
 
-    # Agora precisamos saber de onde o passageiro vai sair
-    # e para qual lugar deseja ir
-    origem = input("Qual será o local de saída? ").strip()
-    destino = input("Qual será o destino da viagem? ").strip()
+    origem = input("Local de saída: ").strip()
+    destino = input("Destino: ").strip()
 
-    # Os dois locais precisam estar preenchidos
-    if origem == "" or destino == "":
-
-        print("Informe corretamente o local de saída e o destino.")
+    if not origem or not destino:
+        print("Informe a origem e o destino.")
         return
 
-    # O passageiro informa a distância aproximada da viagem
     try:
-
-        distancia = float(input("Qual é a distância da viagem em KM? "))
+        distancia = float(input("Distância da viagem em KM: "))
 
         if distancia <= 0:
-
-            print("A distância precisa ser maior que zero.")
+            print("A distância deve ser maior que zero.")
             return
 
     except ValueError:
-
-        print("Distância inválida! Exemplo de valor correto: 8.5")
+        print("Distância inválida!")
         return
 
-    # Mostramos as opções de transporte disponíveis no aplicativo
-    print("\n===== QUAL TRANSPORTE VOCÊ DESEJA? =====")
-
+    print("\n===== MODALIDADES =====")
     print("1 - Uber Moto")
     print("2 - Uber Taxi")
     print("3 - Economy / UberX")
@@ -421,227 +447,180 @@ def pedir_corrida():
         "5": "BLACK"
     }
 
-    tipo = input("\nEscolha uma modalidade: ").strip()
+    escolha_tipo = input("Escolha uma modalidade: ").strip()
 
-    # Conferimos se a modalidade escolhida está disponível
-    if tipo not in categorias:
-
-        print("Opção inválida! Escolha uma modalidade disponível.")
+    if escolha_tipo not in categorias:
+        print("Modalidade inválida!")
         return
 
-    tipo = categorias[tipo]
+    tipo = categorias[escolha_tipo]
 
-    # Perguntamos quantas pessoas vão utilizar o transporte
     try:
+        quantidade = int(input("Quantas pessoas vão viajar? "))
 
-        quantidade_passageiros = int(
-            input("Quantas pessoas vão viajar? ")
-        )
-
-        if quantidade_passageiros < 1:
-
-            print("É necessário informar pelo menos um passageiro.")
+        if quantidade < 1:
+            print("Informe pelo menos uma pessoa.")
             return
 
-        # Na modalidade de moto, consideramos apenas um passageiro
-        if tipo == "MOTO" and quantidade_passageiros > 1:
-
-            print("Na modalidade Uber Moto é permitido apenas um passageiro.")
+        if tipo == "MOTO" and quantidade > 1:
+            print("Uber Moto permite apenas um passageiro.")
             return
 
-        # Nas outras modalidades, consideramos até quatro passageiros
-        if tipo != "MOTO" and quantidade_passageiros > 4:
-
+        if tipo != "MOTO" and quantidade > 4:
             print("Essa modalidade permite até quatro passageiros.")
             return
 
     except ValueError:
-
-        print("Digite uma quantidade válida de passageiros.")
+        print("Quantidade inválida!")
         return
 
-    # Procuramos somente os motoristas que oferecem a modalidade
-    # escolhida e que ainda estão livres para receber uma corrida
-    motoristas_disponiveis = []
+    motoristas_disponiveis = [
+        m for m in lista_motoristas
+        if m.tipo_carro == tipo and m.disponivel
+    ]
 
-    for motorista in lista_motoristas:
-
-        if motorista.tipo_carro == tipo and motorista.disponivel == True:
-
-            motoristas_disponiveis.append(motorista)
-
-    # Se ninguém estiver disponível, avisamos o passageiro
-    if len(motoristas_disponiveis) == 0:
-
-        print("No momento não encontramos motoristas disponíveis.")
-        print("Tente escolher outra modalidade ou tente novamente depois.")
+    if not motoristas_disponiveis:
+        print("Não existem motoristas disponíveis nessa modalidade.")
         return
 
-    # Mostramos os motoristas que podem realizar a viagem
     print("\n===== MOTORISTAS DISPONÍVEIS =====")
 
-    for i, motorista in enumerate(motoristas_disponiveis):
-
-        print("\nOpção:", i + 1)
+    for i, motorista in enumerate(motoristas_disponiveis, 1):
+        print("\nOpção:", i)
         print("Motorista:", motorista.nome)
         print("Veículo:", motorista.marca, motorista.modelo)
         print("Cor:", motorista.cor)
         print("Placa:", motorista.placa)
-        print("Avaliação:", motorista.avaliacao, "estrelas")
+        print("Avaliação:", motorista.avaliacao)
 
-    # O passageiro escolhe quem deseja que faça sua corrida
     try:
-
-        escolha = int(input("\nDigite o número do motorista escolhido: "))
+        escolha = int(input("\nEscolha o motorista: "))
 
         if escolha < 1 or escolha > len(motoristas_disponiveis):
-
-            print("Essa opção não existe. Escolha um motorista da lista.")
+            print("Opção inválida!")
             return
 
     except ValueError:
-
         print("Digite um número válido.")
         return
 
-    # Guardamos o motorista escolhido para utilizar durante a solicitação
-    motorista_encontrado = motoristas_disponiveis[escolha - 1]
+    motorista = motoristas_disponiveis[escolha - 1]
 
-    # Antes de confirmar, mostramos todas as informações do motorista
-    mostrar_motorista(motorista_encontrado)
+    mostrar_motorista(motorista)
 
-    # Criamos uma corrida provisória para descobrir o preço
-    # O cadastro definitivo só acontece depois da confirmação
     corrida_provisoria = Corrida(
-        passageiro_encontrado,
-        motorista_encontrado,
-        origem,
-        destino,
-        distancia,
-        "",
-        quantidade_passageiros
+        passageiro, motorista, origem, destino,
+        distancia, "", quantidade
     )
 
-    print("\n===== RESUMO DA SUA VIAGEM =====")
-
-    print("Passageiro:", passageiro_encontrado.nome)
-    print("Local de saída:", origem)
+    print("\n===== RESUMO DA VIAGEM =====")
+    print("Passageiro:", passageiro.nome)
+    print("Origem:", origem)
     print("Destino:", destino)
     print("Distância:", distancia, "KM")
     print("Modalidade:", tipo)
-    print("Quantidade de passageiros:", quantidade_passageiros)
+    print("Passageiros:", quantidade)
+    print("Valor estimado: R$", corrida_provisoria.valor)
 
-    print("Valor estimado: R$",
-          round(corrida_provisoria.valor, 2))
-
-    # Agora o passageiro escolhe como pretende pagar pela corrida
-    print("\n===== COMO DESEJA PAGAR? =====")
-
+    print("\n===== FORMA DE PAGAMENTO =====")
     print("1 - Dinheiro")
     print("2 - PIX")
     print("3 - Cartão de crédito")
     print("4 - Cartão de débito")
 
-    pagamento = input("Escolha a forma de pagamento: ")
-
-    # Cada opção representa uma forma de pagamento
-    formas_pagamento = {
+    formas = {
         "1": "Dinheiro",
         "2": "PIX",
         "3": "Cartão de crédito",
         "4": "Cartão de débito"
     }
 
-    # Verificamos se o passageiro escolheu uma opção válida
-    if pagamento not in formas_pagamento:
+    pagamento = input("Escolha o pagamento: ").strip()
 
-        print("Forma de pagamento inválida. Tente novamente.")
+    if pagamento not in formas:
+        print("Pagamento inválido!")
         return
 
-    pagamento = formas_pagamento[pagamento]
+    pagamento = formas[pagamento]
 
-    # Antes de finalizar, mostramos um último resumo da solicitação
-    print("\n================================")
-    print("       CONFIRMAÇÃO DA CORRIDA")
-    print("================================")
-
-    print("Motorista:", motorista_encontrado.nome)
-    print("Veículo:", motorista_encontrado.marca,
-          motorista_encontrado.modelo)
-    print("Placa:", motorista_encontrado.placa)
+    print("\n===== CONFIRMAÇÃO =====")
+    print("Motorista:", motorista.nome)
+    print("Veículo:", motorista.marca, motorista.modelo)
+    print("Placa:", motorista.placa)
     print("Pagamento:", pagamento)
-    print("Valor total: R$", round(corrida_provisoria.valor, 2))
+    print("Valor total: R$", corrida_provisoria.valor)
 
-    # O passageiro decide se deseja continuar ou cancelar a solicitação
-    confirmar = input("\nDeseja confirmar sua corrida? (S/N): ").strip().upper()
+    confirmar = input("Confirmar corrida? (S/N): ").strip().upper()
 
     if confirmar != "S":
-
-        print("\nTudo bem! Sua solicitação foi cancelada.")
+        print("Corrida cancelada.")
         return
 
-    # Se o passageiro confirmar, criamos a corrida definitiva
     nova_corrida = Corrida(
-        passageiro_encontrado,
-        motorista_encontrado,
-        origem,
-        destino,
-        distancia,
-        pagamento,
-        quantidade_passageiros
+        passageiro, motorista, origem, destino,
+        distancia, pagamento, quantidade
     )
 
-    # Depois que a corrida é confirmada, o motorista fica ocupado
-    # Dessa maneira, ele não aparece em outra solicitação enquanto estiver ocupado
-    motorista_encontrado.disponivel = False
+    # A corrida e a disponibilidade são salvas juntas no banco.
+    try:
+        with conectar() as db:
+            db.execute("""
+                INSERT INTO corridas
+                (passageiro_cpf, motorista_placa, origem, destino,
+                 distancia, pagamento, quantidade_passageiros, valor)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                passageiro.cpf,
+                motorista.placa,
+                origem,
+                destino,
+                distancia,
+                pagamento,
+                quantidade,
+                nova_corrida.valor
+            ))
 
-    # Guardamos a corrida para que ela apareça no histórico
-    lista_corridas.append(nova_corrida)
+            db.execute("""
+                UPDATE motoristas
+                SET disponivel = 0, viagens = viagens + 1
+                WHERE placa = ?
+            """, (motorista.placa,))
 
-    # Mostramos que a solicitação foi realizada com sucesso
-    print("\n================================")
-    print("       SUA CORRIDA FOI CONFIRMADA!")
-    print("================================")
+        motorista.disponivel = False
+        motorista.viagens += 1
+        lista_corridas.append(nova_corrida)
 
-    print("Passageiro:", passageiro_encontrado.nome)
-    print("Motorista:", motorista_encontrado.nome)
+        print("\n================================")
+        print("       CORRIDA CONFIRMADA!")
+        print("================================")
+        print("Passageiro:", passageiro.nome)
+        print("Motorista:", motorista.nome)
+        print("Veículo:", motorista.marca, motorista.modelo)
+        print("Placa:", motorista.placa)
+        print("Origem:", origem)
+        print("Destino:", destino)
+        print("Distância:", distancia, "KM")
+        print("Pagamento:", pagamento)
+        print("Valor total: R$", nova_corrida.valor)
+        print("\nCorrida salva no banco de dados!")
 
-    print("Veículo:", motorista_encontrado.marca,
-          motorista_encontrado.modelo)
-
-    print("Placa:", motorista_encontrado.placa)
-    print("Saída:", origem)
-    print("Destino:", destino)
-    print("Distância:", distancia, "KM")
-    print("Passageiros:", quantidade_passageiros)
-    print("Forma de pagamento:", pagamento)
-
-    print("Valor total: R$", round(nova_corrida.valor, 2))
-
-    print("\nPronto! Sua corrida foi cadastrada.")
-    print("Obrigado por escolher nosso aplicativo!")
-    print("Boa viagem!")
+    except sqlite3.Error as e:
+        print("Erro ao salvar a corrida:", e)
 
 
-# ----------------------------------------------------------
+# ==========================================================
 # HISTÓRICO DE CORRIDAS
-# ----------------------------------------------------------
-# Essa função permite consultar as viagens que já foram solicitadas
-# e visualizar os principais dados de cada corrida
+# ==========================================================
+
 def ver_corridas():
 
     print("\n===== HISTÓRICO DE CORRIDAS =====")
 
-    # Primeiro verificamos se já existe alguma viagem registrada
-    if len(lista_corridas) == 0:
-
-        print("Ainda não temos nenhuma corrida cadastrada.")
+    if not lista_corridas:
+        print("Ainda não existem corridas cadastradas.")
         return
 
-    numero = 1
-
-    # Percorremos a lista para mostrar os detalhes de cada viagem
-    for corrida in lista_corridas:
+    for numero, corrida in enumerate(lista_corridas, 1):
 
         print("\n================================")
         print("CORRIDA NÚMERO:", numero)
@@ -654,77 +633,65 @@ def ver_corridas():
               corrida.motorista.modelo)
 
         print("Placa:", corrida.motorista.placa)
-
         print("Idade do motorista:", corrida.motorista.idade)
-
-        print("Telefone:", corrida.motorista.telefone)
-
-        print("Avaliação do motorista:",
-              corrida.motorista.avaliacao, "estrelas")
-
+        print("Avaliação:", corrida.motorista.avaliacao)
         print("Modalidade:", corrida.motorista.tipo_carro)
-
         print("Origem:", corrida.origem)
         print("Destino:", corrida.destino)
-
         print("Distância:", corrida.distancia, "KM")
-
-        print("Quantidade de passageiros:",
-              corrida.quantidade_passageiros)
-
-        print("Forma de pagamento:", corrida.pagamento)
-
-        print("Valor da corrida: R$", round(corrida.valor, 2))
-
-        numero += 1
+        print("Passageiros:", corrida.quantidade_passageiros)
+        print("Pagamento:", corrida.pagamento)
+        print("Valor: R$", corrida.valor)
 
 
-# ----------------------------------------------------------
+# ==========================================================
 # MENU PRINCIPAL
-# ----------------------------------------------------------
-# Esse é o menu que aparece quando o aplicativo é iniciado.
-# O usuário escolhe o que deseja fazer e o programa chama
-# a função responsável por aquela opção.
-while True:
+# ==========================================================
 
-    print("\n================================")
-    print("       APP DE TRANSPORTE")
-    print("================================")
+def menu():
 
-    print("1 - Cadastrar motorista")
-    print("2 - Cadastrar passageiro")
-    print("3 - Solicitar corrida")
-    print("4 - Ver histórico de corridas")
-    print("0 - Sair")
+    preparar_banco()
+    carregar_dados()
 
-    opcao = input("\nO que deseja fazer? ")
+    print("\nDados anteriores carregados com sucesso!")
+    print("Motoristas:", len(lista_motoristas))
+    print("Passageiros:", len(lista_passageiros))
+    print("Corridas:", len(lista_corridas))
 
-    # Cada opção leva para uma parte diferente do aplicativo
-    if opcao == "1":
+    while True:
 
-        cadastrar_motorista()
+        print("\n================================")
+        print("       APP DE TRANSPORTE")
+        print("================================")
 
-    elif opcao == "2":
+        print("1 - Cadastrar motorista")
+        print("2 - Cadastrar passageiro")
+        print("3 - Solicitar corrida")
+        print("4 - Ver histórico de corridas")
+        print("0 - Sair")
 
-        cadastrar_passageiro()
+        opcao = input("\nO que deseja fazer? ").strip()
 
-    elif opcao == "3":
+        if opcao == "1":
+            cadastrar_motorista()
 
-        pedir_corrida()
+        elif opcao == "2":
+            cadastrar_passageiro()
 
-    elif opcao == "4":
+        elif opcao == "3":
+            pedir_corrida()
 
-        ver_corridas()
+        elif opcao == "4":
+            ver_corridas()
 
-    elif opcao == "0":
+        elif opcao == "0":
+            print("\nObrigado por utilizar nosso aplicativo!")
+            print("Seus dados continuam salvos no banco.")
+            break
 
-        print("\nObrigado por utilizar nosso aplicativo!")
-        print("Esperamos ver você novamente. Até a próxima!")
+        else:
+            print("Opção inválida! Escolha uma opção do menu.")
 
-        break
 
-    else:
-
-        # Se o usuário digitar algo que não está no menu,
-        # mostramos uma mensagem e voltamos para as opções
-        print("\nOpção inválida! Escolha uma das opções do menu.")
+if __name__ == "__main__":
+    menu()
