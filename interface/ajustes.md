@@ -1,60 +1,67 @@
-RELATÓRIO DE ERROS - BRASIL DE PONTA A PONTA
+# RELATÓRIO DE ERROS - BRASIL DE PONTA A PONTA
 
-1. ERRO: CÓDIGO DUPLICADO
+## 1. ERRO: CÓDIGO DUPLICADO
 
-O maior erro que eu tive foi o arquivo index.html estar duplicado.
+O maior erro que eu tive foi o arquivo `index.html` estar duplicado.
 
-Quando eu fui colar, acabou ficando dois códigos completos dentro do mesmo arquivo. Ou seja, tinha duas vezes a estrutura toda, duas vezes as abas de Motoristas, Passageiros, Corrida, Mapa e Histórico.
+Quando fui colar, acabaram ficando dois códigos completos dentro do mesmo arquivo. Ou seja, tinha duas vezes a estrutura toda, duas vezes as abas de Motoristas, Passageiros, Corrida, Mapa e Histórico.
 
-Isso fez o navegador se confundir. Ele só lia o primeiro código e ignorava o segundo, ou misturava os dois.
+Isso fez o navegador se confundir. Alguns botões não funcionavam, algumas abas não trocavam e o botão de Limpar Tudo sumia.
 
-Por causa disso, alguns botões não funcionavam, algumas abas não trocavam, e o botão de Limpar Tudo sumia, porque em uma das versões ele nem existia.
+Também ficaram campos com os mesmos nomes, como nome do motorista, placa e carro. O sistema podia identificar o campo errado.
 
-Também ficou uma versão com título maior e outra com título menor, deixando a tela toda diferente.
+**Como corrigi:** apaguei a segunda cópia inteira e deixei apenas um código completo, mantendo a versão mais completa e organizando os campos e títulos.
 
-Outro problema foi que ficaram dois campos com o mesmo nome. Por exemplo, dois campos de nome do motorista, duas placas, dois carros. O sistema só enxergava o primeiro e ignorava o segundo, então se eu digitasse no segundo, não acontecia nada.
-
-Como corrigi: apaguei a segunda cópia inteira e deixei só um código completo, do começo até o fim. Deixei a versão mais completa, que tinha o botão de Limpar Tudo, e deixei todos os títulos do mesmo tamanho. Depois disso cada campo ficou único e o sistema passou a saber qual campo ele tinha que ler.
-
-2. ERRO: O ENTER NÃO FUNCIONAVA NA VALIDAÇÃO DOS CAMPOS
+## 2. ERRO: O ENTER NÃO FUNCIONAVA NA VALIDAÇÃO DOS CAMPOS
 
 O segundo erro foi o ENTER não funcionar.
 
-Quando eu digitava o nome, a placa e o carro e apertava ENTER, não acontecia nada. Só funcionava se eu clicasse com o mouse no botão de Cadastrar.
+Quando eu digitava o nome, a placa e o carro e apertava ENTER, não acontecia nada. Só funcionava quando clicava com o mouse no botão Cadastrar.
 
-Às vezes, quando apertava ENTER, a página até recarregava e apagava tudo que eu tinha digitado.
+Isso aconteceu porque o sistema estava preparado apenas para o clique do mouse, e não para o teclado.
 
-Isso aconteceu porque o meu sistema só estava preparado para o clique do mouse. Ele não estava preparado para ouvir o teclado.
+**Como corrigi:** configurei o formulário para reconhecer também a tecla ENTER. Agora, tanto o clique quanto o ENTER chamam a mesma função de cadastro e executam as validações.
 
-A validação só estava ligada no botão. Então, se eu apertasse ENTER, a validação nem era chamada, porque a função de cadastrar nem era chamada.
+## 3. ERRO: OS DADOS NÃO FICAVAM SALVOS
 
-Por causa disso, a validação de campo vazio, placa inválida e placa duplicada não aparecia quando eu usava o ENTER. Só aparecia quando eu clicava.
+Outro erro que encontrei foi que alguns dados cadastrados desapareciam quando eu fechava ou atualizava a página.
 
-Como corrigi: fiz o sistema escutar também a tecla ENTER. Agora, tanto faz clicar no botão ou apertar ENTER, o sistema chama a mesma função e faz a mesma validação.
+Eu cadastrava um motorista ou passageiro, aparecia tudo certo na tela, mas depois os dados não estavam mais lá.
 
-Agora, quando eu aperto ENTER ou clico em Cadastrar, o sistema verifica tudo igual:
+Isso acontecia porque as informações não estavam sendo gravadas corretamente no banco de dados.
 
-Se o nome estiver vazio, ele barra e avisa para digitar o nome.
-Se o carro estiver vazio, ele barra e avisa para digitar o carro.
-Se a placa estiver inválida, ele barra e avisa para usar o formato certo.
-Se a placa já estiver cadastrada, ele barra e avisa que já existe.
+**Como corrigi:** comecei a integrar o sistema com o banco de dados SQLite, para permitir que os cadastros fossem salvos e consultados novamente quando o aplicativo fosse iniciado.
 
-Só depois de passar em todas essas verificações é que o motorista é cadastrado e aparece na lista.
+## 4. ERRO: FALTA DE VALIDAÇÃO NOS CADASTROS
 
-3. COMO OS DOIS ERROS ESTAVAM LIGADOS
+Outro problema foi que o sistema permitia tentar cadastrar informações incompletas ou incorretas.
 
-Os dois erros estavam ligados.
+Por exemplo, era possível deixar campos vazios, digitar uma placa fora do formato correto ou tentar cadastrar informações repetidas.
 
-Como o código estava duplicado, tinha dois formulários iguais na tela, mas só o primeiro era validado. Se eu digitasse no segundo formulário e apertasse ENTER, não acontecia nada, porque o sistema estava olhando só para o primeiro.
+Isso poderia deixar os cadastros desorganizados e causar problemas na hora de solicitar uma corrida.
 
-Depois que tirei a duplicação e arrumei o ENTER, o sistema passou a funcionar dos dois jeitos: clicando ou apertando ENTER, e a validação passou a funcionar sempre.
+**Como corrigi:** melhorei as validações dos campos. Agora, o sistema verifica se as informações obrigatórias foram preenchidas e se estão no formato correto antes de permitir o cadastro.
 
-4. O QUE EU APRENDI
+## 5. ERRO: PROBLEMAS NA COMUNICAÇÃO ENTRE HTML, CSS, JAVASCRIPT E PYTHON
 
-Aprendi que não pode ter campo repetido no sistema, porque o sistema só enxerga o primeiro e ignora o resto.
+Outro erro foi a dificuldade de comunicação entre os arquivos do projeto.
 
-Aprendi que o ENTER não funciona sozinho se o sistema não estiver preparado para ele. É preciso fazer o sistema escutar o teclado, não só o clique do mouse.
+Em alguns momentos, o HTML não conseguia chamar corretamente as funções do JavaScript, e o Python não recebia as informações enviadas pela interface.
 
-Aprendi que a validação tem que estar na função principal, não só no botão. Assim, tanto o clique quanto o ENTER usam a mesma validação.
+Isso fazia alguns botões não responderem e algumas informações não aparecerem corretamente na tela.
 
-E aprendi que sempre preciso conferir se não colei o código duas vezes no mesmo arquivo antes de testar, porque isso bagunça tudo.
+**Como corrigi:** organizei a comunicação entre os arquivos, ajustando as funções do JavaScript e as rotas do Python com Flask. Assim, a interface consegue enviar as informações para o servidor, e o servidor pode processar os dados e retornar os resultados.
+
+## 6. O QUE EU APRENDI
+
+Aprendi que não pode ter código duplicado no mesmo arquivo, porque isso pode causar conflitos.
+
+Aprendi que o ENTER precisa estar configurado para funcionar junto com os botões.
+
+Também aprendi que os dados precisam ser salvos corretamente no banco de dados para não desaparecerem.
+
+Aprendi a importância de validar os campos antes de permitir um cadastro.
+
+Por último, aprendi que os arquivos HTML, CSS, JavaScript e Python precisam estar corretamente conectados para que todas as funções do aplicativo funcionem.
+
+Com esses cinco erros identificados e trabalhados, consegui entender melhor como organizar, corrigir e melhorar o aplicativo Brasil de Ponta a Ponta.
