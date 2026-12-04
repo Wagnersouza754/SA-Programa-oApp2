@@ -1,135 +1,89 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Brasil de ponta a ponta</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<title>Brasil de Ponta a Ponta</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
 <h1>🇧🇷 BRASIL DE PONTA A PONTA</h1>
-<p>Viagens perfeitas para você ✨</p>
-</header>
-<main>
-<div class="tabs">
-<button id="t1" class="ativo" onclick="aba('motoristas')">👨‍✈️ Motoristas</button>
-<button id="t2" onclick="aba('passageiro')">🧑 Passageiros</button>
-<button id="t3" onclick="aba('corrida')">🗺️ Solicitar</button>
-<button id="t4" onclick="aba('mapa')">🚕 Mapa Ao Vivo</button>
-<button id="t5" onclick="aba('historico')">📜 Histórico</button>
+<p class="sub">Do Oiapoque ao Chuí - Transporte em todo o Brasil</p>
+
+<nav>
+<button type="button" onclick="mostrar('motorista')">Motorista</button>
+<button type="button" onclick="mostrar('passageiro')">Passageiro</button>
+<button type="button" onclick="mostrar('corrida')">Solicitar Corrida</button>
+<button type="button" onclick="mostrar('historico')">Histórico</button>
+</nav>
+
+<div id="motorista" class="aba box">
+<h2>Escolha seu Motorista</h2>
+<p class="info">Já vem pronto, é só clicar em Escolher:</p>
+<div id="motoristas_prontos"></div>
+<h3>Motoristas Escolhidos:</h3>
+<div id="lista_mot"></div>
 </div>
 
-<div id="motoristas" class="aba card">
-<h2>Cadastrar Motorista</h2>
-<input id="m_nome" placeholder="Nome">
-<input id="m_placa" placeholder="Placa ABC1234">
-<input id="m_carro" placeholder="Carro ex: Corolla Preto">
-<select id="m_tipo"><option>ECONOMY</option><option>COMFORT</option><option>BLACK</option></select>
-<button class="btn" onclick="cadastrarMotoristaNaInterface()">Cadastrar Motorista</button>
-<div id="lista-motoristas" class="grid" style="margin-top:15px"></div>
+<div id="passageiro" class="aba box hidden">
+<h2>Cadastrar Passageiro</h2>
+<form id="formPassageiro">
+<input id="p_nome" placeholder="Nome do passageiro" autocomplete="off" required>
+<input id="p_tel" placeholder="Telefone" autocomplete="off" required>
+<button type="submit">Cadastrar Passageiro</button>
+</form>
+<div id="lista_pass"></div>
 </div>
 
-<div id="passageiro" class="aba card hidden">
-<h2>Passageiros</h2>
-<input id="p_nome" placeholder="Nome">
-<input id="p_cpf" placeholder="CPF">
-<button class="btn" onclick="cadastrarPassageiro()">Cadastrar Passageiro</button>
-<div id="lista-passageiros" style="margin-top:15px"></div>
-</div>
-
-<div id="corrida" class="aba card hidden">
+<div id="corrida" class="aba box hidden">
 <h2>Solicitar Corrida</h2>
-<input id="origem" placeholder="Origem">
-<input id="destino" placeholder="Destino">
-<input id="distancia" type="number" placeholder="Distância KM">
-<select id="select_motorista"></select>
-<button class="btn" onclick="solicitarCorrida()">Calcular e Solicitar</button>
-<div id="resultado_corrida"></div>
+<div class="etapas"><span id="etapa1" class="etapa ativa">1 Origem</span><span id="etapa2" class="etapa">2 Destino</span><span id="etapa3" class="etapa">3 Pagamento</span></div>
+<form id="formCorrida">
+<div id="passo1">
+<label>Passageiro:</label><select id="c_pass"></select>
+<label>Motorista:</label>
+<div id="escolha_motorista_corrida"></div>
+<input id="c_origem" placeholder="Origem - ex: São Paulo - SP" required>
+<button type="button" onclick="irPasso(2)">Avançar - Enter</button>
 </div>
-
-<div id="mapa" class="aba card hidden">
-<h2>Mapa Ao Vivo</h2>
-<div id="map"></div>
+<div id="passo2" class="hidden">
+<input id="c_destino" placeholder="Destino - ex: Rio de Janeiro - RJ" required>
+<label>Distância (km):</label>
+<input id="c_km" type="number" min="1" value="5">
+<p class="info">Preço: R$ 5,00 + R$ 2,50 por km</p>
+<div id="mapa"></div>
+<p class="info">Clique no mapa para marcar origem e destino</p>
+<button type="button" onclick="irPasso(3)">Avançar para Pagamento - Enter</button>
+<button type="button" class="btn-sec" onclick="irPasso(1)">Voltar</button>
 </div>
-
-<div id="historico" class="aba card hidden">
-<h2>Histórico - Salvo pra sempre</h2>
-<div id="lista-historico"></div>
-<button class="btn" style="background:#c00;margin-top:10px" onclick="limparTudo()">Limpar tudo (apaga banco)</button>
-</div>
-
-</main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="script.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Brasil de ponta a ponta</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header>
-<h1>🇧🇷 BRASIL DE PONTA A PONTA</h1>
-<p>Viagens perfeitas para você ✨</p>
-</header>
-<main>
-<div class="tabs">
-<button id="t1" class="ativo" onclick="aba('motoristas')">👨‍✈️ Motoristas</button>
-<button id="t2" onclick="aba('passageiro')">🧑 Passageiros</button>
-<button id="t3" onclick="aba('corrida')">🗺️ Solicitar</button>
-<button id="t4" onclick="aba('mapa')">🚕 Mapa Ao Vivo</button>
-<button id="t5" onclick="aba('historico')">📜 Histórico</button>
-</div>
-
-<div id="motoristas" class="card aba">
-<h3>Motoristas</h3>
-<input id="m_nome" placeholder="Nome do motorista">
-<input id="m_placa" placeholder="Placa">
-<input id="m_carro" placeholder="Carro">
-<select id="m_tipo">
-<option value="ECONOMY">ECONOMY</option>
-<option value="COMFORT">COMFORT</option>
-<option value="BLACK">BLACK</option>
+<div id="passo3" class="hidden">
+<div class="resumo" id="resumoCorrida"></div>
+<label>Forma de Pagamento:</label>
+<select id="c_pagamento" onchange="atualizarPagamento()">
+<option value="pix">PIX</option>
+<option value="cartao">Cartão</option>
+<option value="dinheiro">Dinheiro</option>
 </select>
-<button class="btn" onclick="cadastrarMotoristaNaInterface()">Cadastrar</button>
-<div id="lista-motoristas" class="grid" style="margin-top:12px"></div>
+<div id="areaDinheiro" class="hidden">
+<label>Valor entregue (R$):</label>
+<input id="c_troco" type="number" placeholder="Ex: 50">
+<p id="textoTroco"></p>
+</div>
+<div id="areaPix" class="pix-box">Chave PIX: brasil@pontaaaponta.com<br>Após pagar, clique em Confirmar</div>
+<div class="total-box">TOTAL A PAGAR: <b id="totalPagar">R$ 0,00</b></div>
+<button type="submit">Confirmar Corrida e Pagamento</button>
+<button type="button" class="btn-sec" onclick="irPasso(2)">Voltar</button>
+</div>
+</form>
 </div>
 
-<div id="passageiro" class="card aba hidden">
-<h3>Passageiros</h3>
-<input id="p_nome" placeholder="Nome">
-<input id="p_cpf" placeholder="CPF">
-<button class="btn" onclick="cadastrarPassageiro()">Cadastrar Passageiro</button>
-<div id="lista-passageiros"></div>
+<div id="historico" class="aba box hidden">
+<h2>Histórico de Corridas</h2>
+<div class="total-box">TOTAL GANHO: <b id="totalGeral">R$ 0,00</b></div>
+<div id="lista_hist"></div>
 </div>
 
-<div id="corrida" class="card aba hidden">
-<h3>Solicitar Corrida</h3>
-<input id="origem" placeholder="Origem">
-<input id="destino" placeholder="Destino">
-<input id="distancia" type="number" placeholder="Distância em KM">
-<select id="select_motorista"></select>
-<button class="btn" onclick="solicitarCorrida()">Solicitar</button>
-<div id="resultado_corrida"></div>
-</div>
-
-<div id="mapa" class="card aba hidden">
-<h3>Mapa Ao Vivo</h3>
-<div id="map"></div>
-</div>
-
-<div id="historico" class="card aba hidden">
-<h3>Histórico</h3>
-<div id="lista-historico"></div>
-</div>
-
-</main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="script.js"></script>
 </body>
