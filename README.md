@@ -1,123 +1,157 @@
-# Da Ideia ao Código: Construção de Aplicações Funcionais
+# Aplicativo de Transporte
 
-**Curso:** Técnico em Desenvolvimento de Sistemas  
-**Unidade curricular:** Programação de Aplicativos  
-**Situação de Aprendizagem (SA) nº 1**  
-**Material comum às turmas da manhã e da tarde**
+**Estudante:** Wagner  
+**Turma:** Rio Negrinho — Tarde  
+**Unidade Curricular:** Programação de Aplicativos  
+**Projeto:** Aplicativo de Transporte  
 
-## Seu primeiro desafio como desenvolvedor
+## 1. Sobre o projeto
 
-> Imagine que você acabou de entrar para a equipe de uma empresa de tecnologia.
-> A empresa atende clientes de diferentes setores, e cada cliente deseja
-> automatizar um processo ou resolver um problema.
->
-> Seu papel é **escolher um desses clientes, entender sua necessidade e construir,
-> etapa por etapa, um aplicativo funcional**.
-> Você não precisa ter um projeto pronto: vamos começar pelo código, aprender a
-> criar a interface e depois integrar um banco de dados.
+O Aplicativo de Transporte foi desenvolvido com o objetivo de simular um sistema de transporte semelhante ao Uber.
 
-**Escolha somente um projeto entre as dez opções previstas na SA:**
+O sistema permite cadastrar passageiros e motoristas, consultar informações, selecionar motoristas e simular corridas. Também utiliza um banco de dados SQLite para armazenar informações, permitindo que os registros permaneçam salvos mesmo depois que o programa é fechado.
 
-1. Delivery de comida
-2. Aplicativo de transporte
-3. Loja de departamentos
-4. Streaming de vídeo
-5. Gerenciamento de estoque
-6. Hospital
-7. Escola
-8. Empresa de Recursos Humanos (RH)
-9. Oficina mecânica
-10. Fábrica de chocolate
+## 2. Interface do aplicativo
 
-Cada projeto tem particularidades. Pense no que o usuário desse sistema precisa
-fazer, qual informação será recebida e qual resultado o aplicativo deve produzir.
+A interface foi desenvolvida utilizando HTML, CSS e JavaScript.
 
-Leia a **[Situação de Aprendizagem integral](documentos/SA_INTEGRAL.md)**.
-O texto institucional está reproduzido nessa página, separado das orientações do professor.
+Ela foi organizada para facilitar a utilização do aplicativo, permitindo que o usuário encontre as funcionalidades de maneira simples.
 
-## Como o projeto será desenvolvido?
+### Principais funcionalidades da interface
 
-| Etapa | Foco | Resultado a demonstrar |
-| --- | --- | --- |
-| **Bloco 2 — Entrega 1** | Código Python | Uma funcionalidade inicial executável; código-fonte organizado e comentado; testes e explicação da solução. |
-| **Etapa de interface** | HTML, CSS e interação | Interface funcional relacionada ao projeto escolhido. |
-| **Etapa de banco de dados** | Modelo relacional e SQL | Estrutura do banco e operações de cadastro, consulta, atualização e exclusão, conforme os requisitos. |
-| **Etapa integradora** | Aplicação completa | Código, interface e banco integrados; documentação técnica e apresentação. |
+- Cadastro de passageiros.
+- Cadastro de motoristas.
+- Consulta dos motoristas cadastrados.
+- Seleção de motoristas para as corridas.
+- Escolha do tipo de transporte.
+- Informações sobre origem e destino.
+- Simulação de corridas.
+- Exibição de valores e informações da viagem.
+- Visualização de mapa, quando disponível.
 
-**Na avaliação prática B2 será cobrado o código Python, não o HTML/CSS nem o banco de dados.**
-As etapas seguintes serão orientadas ao longo das aulas. As datas, critérios
-específicos e instrumentos de avaliação serão comunicados pelo professor.
+## 3. Tecnologias utilizadas
 
-### O que observar na Entrega 1 (B2)?
+- **HTML:** estrutura da interface, campos, botões e seções do aplicativo.
+- **CSS:** aparência visual, cores, organização, espaçamentos e adaptação da interface.
+- **JavaScript:** interações, validações no navegador e comunicação com o sistema.
+- **Python:** processamento das informações e implementação das operações do sistema.
+- **SQLite:** armazenamento permanente dos dados.
 
-- Uma funcionalidade inicial adequada ao problema escolhido.
-- Organização do código, nomes claros e comentários úteis.
-- Aplicação de funções, classes ou módulos, quando apropriado ao problema.
-- Execução e capacidade de explicar o que o programa faz.
-- Testes e verificação de entradas inválidas, quando aplicável.
+## 4. Funcionamento dos arquivos
 
-Esses itens sintetizam as capacidades do bloco; **não substituem o enunciado
-nem os critérios de avaliação comunicados em aula**.
+### HTML
 
-## Estrutura do repositório
+O HTML organiza os elementos que aparecem na tela, como formulários, botões, menus e áreas de consulta.
+
+### CSS
+
+O CSS define o visual do aplicativo, incluindo cores, fontes, tamanhos, posicionamento dos elementos e organização das telas.
+
+### JavaScript
+
+O JavaScript controla as interações da interface, recebe informações dos campos, executa ações dos botões e apresenta os resultados ao usuário.
+
+### Python — app.py
+
+O arquivo `app.py` concentra a lógica do sistema e a comunicação com o banco de dados.
+
+Entre suas responsabilidades estão:
+
+- Conectar ao banco SQLite.
+- Inicializar a estrutura das tabelas.
+- Cadastrar motoristas.
+- Consultar motoristas.
+- Editar informações.
+- Excluir registros.
+- Validar informações recebidas.
+- Tratar erros durante as operações.
+
+### Banco de dados — SQLite
+
+O banco de dados armazena os registros dos motoristas e permite consultar e modificar essas informações.
+
+A tabela de motoristas utiliza um identificador único (ID) como chave primária.
+
+As operações CRUD são:
+
+- **Create:** cadastrar novos motoristas.
+- **Read:** consultar motoristas cadastrados.
+- **Update:** editar informações existentes.
+- **Delete:** excluir registros.
+
+## 5. Organização dos arquivos
+
+Estrutura prevista do projeto:
 
 ```text
-.
+APLICATIVO_DE_TRANSPORTE/
+│
+├── app.py
 ├── README.md
-├── documentos/
-│   └── SA_INTEGRAL.md
+│
 ├── codigo/
 │   └── app.py
-├── interface/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
+│
 ├── banco_de_dados/
-│   ├── estrutura.sql
-│   └── crud.sql
-└── .gitignore
+│   └── estrutura.sql
+│
+├── jogo.html
+├── jogo.css
+├── jogo.js
+│
+└── oapp2.db
 ```
 
-**Todos os arquivos de código, interface e banco estão vazios propositalmente.**
-Você desenvolverá seu próprio projeto. Não existe solução pronta nesse repositório.
+Os nomes e caminhos devem corresponder aos arquivos efetivamente utilizados no projeto.
 
-- **`codigo/app.py`**: seu código Python.
-- **`interface/`**: estrutura, estilo e comportamentos da interface.
-- **`banco_de_dados/`**: definição das tabelas e comandos SQL do seu sistema.
-- **`documentos/SA_INTEGRAL.md`**: enunciado e capacidades institucionais da SA.
+## 6. Inicialização do banco de dados
 
-A estrutura é um ponto de partida; o professor orientará possíveis ajustes.
+O banco de dados utiliza SQLite, que permite armazenar informações em um arquivo local.
 
-## Como registrar e entregar seu trabalho
+Na inicialização, o Python estabelece a conexão com o banco e utiliza o arquivo `estrutura.sql` para criar a estrutura necessária das tabelas, caso ainda não exista.
 
-1. Leia a SA e selecione seu projeto.
-2. No repositório-base, clique em **Use this template → Create a new repository**.
-3. Crie **um repositório privado na sua própria conta**, com nome identificável para a disciplina.
-4. Clone seu repositório individual no computador e trabalhe nos arquivos da etapa atual.
-5. Faça `commit` e `push` no **seu próprio repositório**, registrando sua evolução.
-6. Compartilhe o link com o professor e, se solicitado, convide-o como colaborador para acesso ao repositório privado.
-7. Apresente a funcionalidade em execução e explique suas decisões técnicas.
+O banco utilizado pelo projeto é `oapp2.db`.
 
-> **Atenção:** não envie suas entregas à `main` do repositório-base do professor.
-> Cada aluno terá histórico próprio, e os trabalhos não serão misturados.
-> Em repositórios privados de contas pessoais, convidar alguém como colaborador
-> também lhe concede permissão de escrita nesse repositório individual.
+## 7. Como executar o projeto
 
-### Exemplos de mensagens de commit
+1. Abrir a pasta do projeto no Visual Studio Code.
+2. Verificar se o Python está instalado.
+3. Abrir o terminal integrado do VS Code.
+4. Executar o arquivo Python responsável pela aplicação, conforme a estrutura do projeto.
+5. Abrir a interface pelo endereço ou método configurado no aplicativo.
 
-- `docs: registra escolha do contexto`
-- `feat: inicia primeira funcionalidade`
-- `refactor: organiza funções e comentários`
-- `test: verifica comportamento com entrada inválida`
+## 8. Validações e segurança dos dados
 
-## Conduta e cuidados
+O sistema deve verificar as informações antes de armazená-las no banco de dados.
 
-Desenvolva suas próprias soluções, teste o que escrever e esteja preparado para
-explicar o código. Use dados fictícios e **não publique senhas, credenciais,
-chaves de API nem dados pessoais reais**.
+Algumas verificações importantes são:
 
-**Documento de referência:** [Situação de Aprendizagem nº 1 — Da Ideia ao Código](documentos/SA_INTEGRAL.md).
+- Impedir nomes vazios.
+- Verificar se o modelo do veículo foi informado.
+- Validar o formato da placa.
+- Verificar se o ID informado existe.
+- Evitar cadastros duplicados quando houver restrição de placa.
+- Utilizar consultas parametrizadas para evitar problemas na execução dos comandos SQL.
 
-## Wagner Fernandes de Souza
-## Desinvolvimento de sistemas vespertino
-## Aplicativo de transporte
+As operações também devem tratar erros do SQLite e apresentar mensagens adequadas ao usuário.
+
+## 9. Testes do sistema
+
+Os principais testes realizados ou previstos são:
+
+- Cadastrar dois motoristas fictícios.
+- Consultar os motoristas cadastrados.
+- Editar informações de um motorista.
+- Excluir um motorista.
+- Tentar editar um ID inexistente.
+- Tentar cadastrar informações inválidas.
+- Fechar e abrir novamente o programa para verificar a persistência dos dados.
+- Verificar se os motoristas cadastrados aparecem na interface.
+
+## 10. Considerações finais
+
+O projeto tem como objetivo aplicar os conhecimentos de programação, desenvolvimento de interfaces, integração entre linguagens e utilização de banco de dados.
+
+A implementação das operações CRUD permite gerenciar os motoristas de maneira organizada, enquanto a interface facilita a utilização das funcionalidades do aplicativo.
+
+Com a integração entre Python, JavaScript, HTML, CSS e SQLite, o sistema demonstra na prática como diferentes tecnologias podem trabalhar juntas na construção de um aplicativo de transporte.
