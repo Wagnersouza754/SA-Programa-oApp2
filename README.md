@@ -28,14 +28,21 @@ Ela foi organizada para facilitar a utilização do aplicativo, permitindo que o
 - Simulação de corridas.
 - Exibição de valores e informações da viagem.
 - Visualização de mapa, quando disponível.
+- Exibição de fotos e características dos motoristas.
 
-## 3. Tecnologias utilizadas
+## 3. Tecnologias utilizadas e suas versões
 
-- **HTML:** estrutura da interface, campos, botões e seções do aplicativo.
-- **CSS:** aparência visual, cores, organização, espaçamentos e adaptação da interface.
-- **JavaScript:** interações, validações no navegador e comunicação com o sistema.
-- **Python:** processamento das informações e implementação das operações do sistema.
-- **SQLite:** armazenamento permanente dos dados.
+As tecnologias utilizadas no desenvolvimento do projeto são:
+
+- **HTML5:** utilizado para estruturar a interface do aplicativo.
+- **CSS3:** utilizado para personalizar o visual, as cores, os espaçamentos e a organização das telas.
+- **JavaScript ES6:** utilizado para desenvolver as interações e funcionalidades da interface.
+- **Python 3.12:** linguagem responsável pelo processamento das informações e pela lógica do sistema.
+- **Flask 3.1:** framework Python utilizado para criar o servidor, disponibilizar as páginas e conectar o JavaScript ao Python por meio de rotas.
+- **SQLite 3:** sistema de banco de dados utilizado para armazenar permanentemente os registros.
+- **Visual Studio Code:** editor utilizado para desenvolver e organizar os arquivos do projeto.
+
+*Observação: as versões indicadas são referências e devem ser conferidas com as versões efetivamente instaladas no computador.*
 
 ## 4. Funcionamento dos arquivos
 
@@ -49,7 +56,7 @@ O CSS define o visual do aplicativo, incluindo cores, fontes, tamanhos, posicion
 
 ### JavaScript
 
-O JavaScript controla as interações da interface, recebe informações dos campos, executa ações dos botões e apresenta os resultados ao usuário.
+O JavaScript controla as interações da interface, recebe informações dos campos, executa ações dos botões e apresenta os resultados ao usuário. Também realiza a comunicação com o Flask.
 
 ### Python — app.py
 
@@ -66,6 +73,21 @@ Entre suas responsabilidades estão:
 - Validar informações recebidas.
 - Tratar erros durante as operações.
 
+### Flask
+
+O Flask é um framework desenvolvido em Python que permite criar aplicações web.
+
+Neste projeto, ele funciona como intermediário entre a interface desenvolvida em HTML, CSS e JavaScript e o código Python responsável pelo banco de dados.
+
+Suas principais funções são:
+
+- Inicializar o servidor local do aplicativo.
+- Disponibilizar a interface para o navegador.
+- Criar rotas para receber solicitações do JavaScript.
+- Enviar informações entre a interface e o Python.
+- Executar operações de cadastro, consulta, edição e exclusão.
+- Retornar respostas para a interface apresentar ao usuário.
+
 ### Banco de dados — SQLite
 
 O banco de dados armazena os registros dos motoristas e permite consultar e modificar essas informações.
@@ -79,7 +101,20 @@ As operações CRUD são:
 - **Update:** editar informações existentes.
 - **Delete:** excluir registros.
 
-## 5. Organização dos arquivos
+## 5. Integração entre as tecnologias
+
+A integração funciona da seguinte maneira:
+
+1. O usuário realiza uma ação na interface.
+2. O JavaScript envia uma solicitação ao Flask.
+3. O Flask recebe a solicitação e encaminha para a lógica Python.
+4. O Python realiza a operação necessária no SQLite.
+5. O Flask retorna o resultado.
+6. O JavaScript atualiza as informações exibidas na tela.
+
+Dessa forma, todas as tecnologias trabalham juntas para permitir o funcionamento do aplicativo.
+
+## 6. Organização dos arquivos
 
 Estrutura prevista do projeto:
 
@@ -104,7 +139,7 @@ APLICATIVO_DE_TRANSPORTE/
 
 Os nomes e caminhos devem corresponder aos arquivos efetivamente utilizados no projeto.
 
-## 6. Inicialização do banco de dados
+## 7. Inicialização do banco de dados
 
 O banco de dados utiliza SQLite, que permite armazenar informações em um arquivo local.
 
@@ -112,15 +147,30 @@ Na inicialização, o Python estabelece a conexão com o banco e utiliza o arqui
 
 O banco utilizado pelo projeto é `oapp2.db`.
 
-## 7. Como executar o projeto
+## 8. Como executar o projeto
 
 1. Abrir a pasta do projeto no Visual Studio Code.
 2. Verificar se o Python está instalado.
 3. Abrir o terminal integrado do VS Code.
-4. Executar o arquivo Python responsável pela aplicação, conforme a estrutura do projeto.
-5. Abrir a interface pelo endereço ou método configurado no aplicativo.
+4. Instalar o Flask, caso ainda não esteja instalado:
 
-## 8. Validações e segurança dos dados
+```bash
+python -m pip install Flask
+```
+
+5. Executar o arquivo principal:
+
+```bash
+python app.py
+```
+
+6. Acessar no navegador o endereço local apresentado pelo Flask no terminal, normalmente:
+
+```text
+http://127.0.0.1:5000
+```
+
+## 9. Validações e segurança dos dados
 
 O sistema deve verificar as informações antes de armazená-las no banco de dados.
 
@@ -135,7 +185,7 @@ Algumas verificações importantes são:
 
 As operações também devem tratar erros do SQLite e apresentar mensagens adequadas ao usuário.
 
-## 9. Testes do sistema
+## 10. Testes do sistema
 
 Os principais testes realizados ou previstos são:
 
@@ -147,11 +197,12 @@ Os principais testes realizados ou previstos são:
 - Tentar cadastrar informações inválidas.
 - Fechar e abrir novamente o programa para verificar a persistência dos dados.
 - Verificar se os motoristas cadastrados aparecem na interface.
+- Verificar se as operações realizadas pela interface são registradas no banco de dados.
 
-## 10. Considerações finais
+## 11. Considerações finais
 
 O projeto tem como objetivo aplicar os conhecimentos de programação, desenvolvimento de interfaces, integração entre linguagens e utilização de banco de dados.
 
 A implementação das operações CRUD permite gerenciar os motoristas de maneira organizada, enquanto a interface facilita a utilização das funcionalidades do aplicativo.
 
-Com a integração entre Python, JavaScript, HTML, CSS e SQLite, o sistema demonstra na prática como diferentes tecnologias podem trabalhar juntas na construção de um aplicativo de transporte.
+Com a integração entre Python, Flask, JavaScript, HTML, CSS e SQLite, o sistema demonstra na prática como diferentes tecnologias podem trabalhar juntas na construção de um aplicativo de transporte.
